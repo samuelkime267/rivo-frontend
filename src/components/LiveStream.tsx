@@ -9,28 +9,70 @@ const LiveStream = forwardRef<HTMLVideoElement, LiveStreamProps>(
   ({ streamUrl }, ref) => {
     const videoRef = useRef<HTMLVideoElement>(null);
 
-    // 🔥 expose internal video element to parent
     useImperativeHandle(ref, () => videoRef.current as HTMLVideoElement);
 
     useEffect(() => {
-      if (!videoRef.current) return;
+      const video = videoRef.current;
+      if (!video || !streamUrl) return;
+
+      const searchParams = new URL(streamUrl).searchParams;
+      const token = searchParams.get("token");
+      const expires = searchParams.get("expires");
 
       if (Hls.isSupported()) {
-        const hls = new Hls();
+        const hls = new Hls({
+          // HLS segments are relative URLs, so the query string on the
+          // playlist is not automatically forwarded. Add it to every
+          // segment/playlist request.
+          xhrSetup: (xhr, url) => {
+            if (!token || !expires) return;
+            if (url.includes("token=")) return;
+
+            const separator = url.includes("?") ? "&" : "?";
+            xhr.open(
+              "GET",
+              `${url}${separator}token=${token}&expires=${expires}`,
+              true,
+            );
+          },
+        });
+
         hls.loadSource(streamUrl);
-        hls.attachMedia(videoRef.current);
+        hls.attachMedia(video);
 
         hls.on(Hls.Events.MANIFEST_PARSED, () => {
-          videoRef.current?.play();
+          video.play().catch(() => {
+            // Autoplay can be blocked; the controls remain usable.
+          });
+        });
+
+        hls.on(Hls.Events.ERROR, (_event, data) => {
+          if (!data.fatal) return;
+
+          if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
+            hls.startLoad();
+          } else if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
+            hls.recoverMediaError();
+          } else {
+            hls.destroy();
+          }
         });
 
         return () => {
           hls.destroy();
         };
-      } else {
-        videoRef.current.src = streamUrl;
-        videoRef.current.play();
       }
+
+      // Native HLS (Safari/iOS)
+      video.src = streamUrl;
+      video.play().catch(() => {
+        // Autoplay can be blocked; the controls remain usable.
+      });
+
+      return () => {
+        video.removeAttribute("src");
+        video.load();
+      };
     }, [streamUrl]);
 
     return (
@@ -39,6 +81,8 @@ const LiveStream = forwardRef<HTMLVideoElement, LiveStreamProps>(
           ref={videoRef}
           controls
           autoPlay
+          muted
+          playsInline
           style={{ width: "100%", height: "100%" }}
         />
       </div>

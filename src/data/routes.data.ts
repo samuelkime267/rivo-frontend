@@ -7,7 +7,7 @@ export const authRoutes = [
 
 export const authVerificationRoutes = ["/auth/verify-email"];
 
-export const publicRoutes = ["/"];
+export const publicRoutes = ["/", "/watch/:playbackId"];
 
 export const adminRoutePrefix = "/admin";
 

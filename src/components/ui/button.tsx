@@ -61,4 +61,6 @@ function Button({
   )
 }
 
+// shadcn-style file: the variants helper is intentionally exported here.
+// eslint-disable-next-line react-refresh/only-export-components
 export { Button, buttonVariants }

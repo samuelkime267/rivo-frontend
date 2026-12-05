@@ -1,5 +1,6 @@
 import { useAuth } from "@/stores";
 import { useNavigate } from "react-router-dom";
+import { DEFAULT_REDIRECT_ROUTE } from "@/data/routes.data";
 import { RegisterSchema, type RegisterSchemaType } from "../schemas";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, type Resolver } from "react-hook-form";
@@ -27,19 +28,12 @@ export default function useRegister(
     mutationFn: registerRequest,
 
     onSuccess: ({ token, user }) => {
-      const {
-        authProvider,
-        email,
-        _id: id,
-        name,
-        profilePicture,
-        username,
-      } = user;
+      const { authProvider, email, id, name, profilePicture, username } = user;
       setToken(token.accessToken);
 
       setUser({ authProvider, email, id, name, profilePicture, username });
 
-      navigate("/dashboard");
+      navigate(DEFAULT_REDIRECT_ROUTE);
     },
 
     onError: (error) => {

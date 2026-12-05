@@ -51,7 +51,7 @@ export default function AuthProvider({ children }: AuthProviderProps) {
             data: { data },
           } = await api.get(GET_ME);
           setUser({
-            id: data._id,
+            id: data.id,
             name: data.name,
             email: data.email,
             profilePicture: data.profilePicture,
@@ -103,9 +103,14 @@ export default function AuthProvider({ children }: AuthProviderProps) {
         ) {
           try {
             const { data } = await api.post(AUTH_REFRESH_TOKEN);
-            setToken(data.accessToken);
+            const accessToken = data?.data?.accessToken;
 
-            originalRequest.headers.Authorization = `Bearer ${data.accessToken}`;
+            if (!accessToken) {
+              throw new Error("Refresh response did not include a token");
+            }
+
+            setToken(accessToken);
+            originalRequest.headers.Authorization = `Bearer ${accessToken}`;
             originalRequest._retry = true;
             return api(originalRequest);
           } catch {

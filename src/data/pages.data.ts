@@ -6,12 +6,17 @@ import VerifyEmail from "@/pages/auth/VerifyEmail";
 import Dashboard from "@/pages/creator/Dashboard";
 import Stream from "@/pages/creator/Stream";
 import Homepage from "@/pages/Homepage";
+import Watch from "@/pages/Watch";
 import Notfound from "@/pages/Notfound";
 
 export const pages = [
   {
     path: "/",
     Component: Homepage,
+  },
+  {
+    path: "/watch/:playbackId",
+    Component: Watch,
   },
   {
     path: "/auth/login",

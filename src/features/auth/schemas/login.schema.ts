@@ -4,8 +4,11 @@ import { TokenSchema } from "./token.schema";
 import { createSuccessSchema } from "@/utils";
 
 export const LoginSchema = z.object({
-  email: z.email("Invalid email address"),
-  password: z.string("Password is required").min(1, "Password is required"),
+  email: z.email("Invalid email address").trim().toLowerCase(),
+  password: z
+    .string("Password is required")
+    .min(1, "Password is required")
+    .max(128),
 });
 
 export const LoginResponseSchema = z.object({

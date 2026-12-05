@@ -1,48 +1,22 @@
 import { ObjectIdSchema } from "@/schemas/objectId.schema";
 import { z } from "zod";
 
+/**
+ * Public user shape returned by the API.
+ * The backend never sends password hashes, stream keys, or auth tokens.
+ */
 export const UserSchema = z.object({
-  _id: ObjectIdSchema,
+  id: ObjectIdSchema,
   name: z.string().min(1),
-
-  username: z.string().optional(),
-
+  username: z.string().nullable().optional(),
   email: z.email(),
-
-  password: z.string().optional(),
-
-  authProvider: z.enum(["local", "google"]).default("local"),
-
-  providerId: z.string().nullable().optional(),
-
   profilePicture: z.string().nullable().optional(),
-
+  authProvider: z.enum(["local", "google"]).default("local"),
   isEmailVerified: z.boolean().default(false),
-
-  emailVerificationToken: z.string().nullable().optional(),
-
-  emailVerificationTokenExpiryDate: z.coerce.date().nullable().optional(),
-
-  passwordResetToken: z.string().nullable().optional(),
-
-  passwordResetTokenExpiryDate: z.coerce.date().nullable().optional(),
-
-  otpLastSentAt: z.coerce.date().nullable().optional(),
-
-  otpAttempts: z.number().default(0),
-
-  streamKey: z.string(),
-
-  streamKeyHash: z.string(),
+  createdAt: z.coerce.date().optional(),
 });
 
-export const PublicUserSchema = UserSchema.omit({
-  password: true,
-  streamKey: true,
-  streamKeyHash: true,
-  emailVerificationToken: true,
-  passwordResetToken: true,
-});
+export const PublicUserSchema = UserSchema;
 
 export type UserSchemaType = z.infer<typeof UserSchema>;
 export type PublicUserSchemaType = z.infer<typeof PublicUserSchema>;
