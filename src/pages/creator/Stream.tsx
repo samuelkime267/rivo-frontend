@@ -1,9 +1,9 @@
 import { Button, LiveStream } from "@/components";
 import { StreamDetails } from "@/features/stream/components";
-import { LiveChat } from "@/features/comments/components";
 import { useCallback, useEffect, useRef, useState } from "react";
 import api from "@/lib/api";
 import { PLAYBACK_URL } from "@/config/env";
+import { LiveChat } from "@/features/comments/components";
 
 type LiveStreamResponse = {
   data: {
@@ -17,6 +17,7 @@ export default function Stream() {
   const [liveStreamUrl, setLiveStreamUrl] = useState<string>();
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isLive, setIsLive] = useState(false);
+  const [livePlaybackId, setLivePlaybackId] = useState<string | null>(null);
   const [isChecking, setIsChecking] = useState(true);
 
   // Refs let us inspect the current session/token without re-creating the
@@ -28,6 +29,7 @@ export default function Stream() {
     currentPlaybackIdRef.current = null;
     currentUrlRef.current = undefined;
     setIsLive(false);
+    setLivePlaybackId(null);
     setLiveStreamUrl(undefined);
   }, []);
 
@@ -63,6 +65,7 @@ export default function Stream() {
       // on every 10s poll would change the URL and restart the HLS player.
       if (tokenStillFresh) {
         setIsLive(true);
+        setLivePlaybackId(stream.playbackId);
         return;
       }
 
@@ -82,6 +85,7 @@ export default function Stream() {
       currentPlaybackIdRef.current = stream.playbackId;
       currentUrlRef.current = url;
       setLiveStreamUrl(url);
+      setLivePlaybackId(stream.playbackId);
       setIsLive(true);
     } catch {
       clearLiveState();
@@ -98,8 +102,8 @@ export default function Stream() {
 
   return (
     <main className="p-4 w-full">
-      <div className="w-full grid grid-cols-[1fr_20rem] gap-4 relative">
-        <div className="w-full flex items-center justify-start gap-4 flex-col">
+      <div className="grid w-full grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="w-full flex items-center justify-start gap-4 flex-col max-w-[862px] mx-auto relative">
           <div className="w-full flex items-center justify-start gap-4 flex-col relative aspect-[16/10] max-w-[862px] mx-auto">
             {isLive && liveStreamUrl && (
               <LiveStream ref={videoRef} streamUrl={liveStreamUrl} />
@@ -127,7 +131,7 @@ export default function Stream() {
           <StreamDetails />
         </div>
 
-        <LiveChat />
+        <LiveChat playbackId={livePlaybackId} />
       </div>
     </main>
   );

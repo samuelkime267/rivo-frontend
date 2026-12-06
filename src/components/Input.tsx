@@ -57,6 +57,16 @@ export default function Input({
       })) ||
     {};
 
+  // `onChange` is destructured above, so it only reaches the input through the
+  // react-hook-form registration. Fall back to the plain prop for controlled
+  // inputs that do not use a form library.
+  const registrationOnChange =
+    "onChange" in registration
+      ? (registration.onChange as
+          | React.ChangeEventHandler<HTMLInputElement>
+          | undefined)
+      : undefined;
+
   return (
     <div
       className={cn(
@@ -99,6 +109,7 @@ export default function Input({
           name={name}
           {...registration}
           {...props}
+          onChange={registrationOnChange ?? onChange}
         />
 
         {maxLength && (

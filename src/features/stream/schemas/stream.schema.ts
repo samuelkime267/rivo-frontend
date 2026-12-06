@@ -19,8 +19,6 @@ export const StreamSchema = z.object({
   tags: z.array(z.string()).optional(),
 
   user: ObjectIdSchema,
-
-  viewers: z.number().optional(),
 });
 
 export type StreamSchemaType = z.infer<typeof StreamSchema>;

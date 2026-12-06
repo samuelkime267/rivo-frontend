@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { FaEye, FaPlay } from "react-icons/fa";
+import { FaPlay } from "react-icons/fa";
 import type { PublicStreamSchemaType } from "../schemas";
 
 type StreamCardProps = {
@@ -13,12 +13,6 @@ function getInitials(name: string): string {
     .slice(0, 2)
     .map((part) => part[0]?.toUpperCase() ?? "")
     .join("");
-}
-
-function formatViewers(viewers: number): string {
-  if (viewers >= 1_000_000) return `${(viewers / 1_000_000).toFixed(1)}m`;
-  if (viewers >= 1_000) return `${(viewers / 1_000).toFixed(1)}k`;
-  return String(viewers);
 }
 
 export default function StreamCard({ stream }: StreamCardProps) {
@@ -43,11 +37,6 @@ export default function StreamCard({ stream }: StreamCardProps) {
           }
         >
           {stream.isLive ? "Live" : "VOD"}
-        </span>
-
-        <span className="absolute bottom-2 right-2 flex items-center gap-1.5 rounded-md bg-black/70 px-2 py-1 text-xs">
-          <FaEye className="size-3" />
-          {formatViewers(stream.viewers)}
         </span>
 
         <span className="absolute inset-0 flex items-center justify-center bg-black/30 opacity-0 transition-opacity group-hover:opacity-100">

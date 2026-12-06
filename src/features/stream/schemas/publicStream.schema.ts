@@ -19,7 +19,6 @@ export const PublicStreamSchema = z.object({
   scheduledFor: z.coerce.date().nullable(),
   vodUrl: z.string().nullable(),
   playbackId: z.string(),
-  viewers: z.number(),
   user: z.string().nullable(),
   creator: PublicCreatorSchema.nullish(),
 });

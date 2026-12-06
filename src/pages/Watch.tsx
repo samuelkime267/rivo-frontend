@@ -1,6 +1,5 @@
 import { Link, useParams } from "react-router-dom";
 import { Loader } from "lucide-react";
-import { FaEye } from "react-icons/fa";
 import { Button, LiveStream } from "@/components";
 import { LiveChat } from "@/features/comments/components";
 import {
@@ -91,8 +90,9 @@ export default function Watch() {
 
   return (
     <main className="w-full p-4">
-      <div className="relative grid w-full grid-cols-[1fr_20rem] gap-4">
-        <div className="flex w-full flex-col items-start justify-start gap-4">
+      <div className="mx-auto grid w-full max-w-[1200px] grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="relative mx-auto flex w-full max-w-[862px] flex-col gap-4 lg:mx-0">
+          <div className="flex w-full flex-col items-start justify-start gap-4">
           {streamUrl ? (
             <LiveStream streamUrl={streamUrl} />
           ) : (
@@ -146,12 +146,6 @@ export default function Watch() {
                 >
                   {isLive ? "Live" : "VOD"}
                 </span>
-                {isLive && (
-                  <span className="flex items-center gap-1.5 rounded-md border border-bor bg-bg px-3 py-1.5 text-sm">
-                    <FaEye className="size-3.5" />
-                    {stream.viewers}
-                  </span>
-                )}
               </div>
             </div>
 
@@ -190,9 +184,10 @@ export default function Watch() {
               )}
             </div>
           </div>
+          </div>
         </div>
 
-        <LiveChat />
+        <LiveChat playbackId={playbackId} />
       </div>
     </main>
   );
