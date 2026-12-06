@@ -86,7 +86,7 @@ src/
 ├── config/env.ts            Endpoint resolution (dev vs production)
 ├── pages/                   Route-level screens
 │   ├── Homepage.tsx         Live + recent stream discovery
-│   ├── Watch.tsx            Live HLS / VOD playback + metadata
+│   ├── Watch.tsx            Live HLS / VOD playback + chat + metadata
 │   ├── Notfound.tsx
 │   ├── auth/                Login, Register, Forgot/Reset, Verify
 │   └── creator/             Dashboard, Stream setup
@@ -97,7 +97,7 @@ src/
 │   └── ui/                  Radix-based primitives (button, dialog, …)
 ├── features/
 │   ├── auth/                Auth forms, schemas, mutations
-│   ├── comments/            Live chat UI, Socket.IO client and hook
+│   ├── comments/            Live chat UI, useLiveChat hook, Socket.IO client
 │   ├── stream/              Stream cards, details dialog, queries
 │   └── user/                User menu/profile picture
 ├── data/
@@ -206,6 +206,28 @@ by default).
 - anything else → destroy the instance
 
 Autoplay rejections are ignored; the native controls remain available.
+
+## Live chat and viewer counts
+
+Chat and viewer counts are real: the UI does not contain mock messages or
+hard-coded counts.
+
+- `src/features/comments/services/liveChat.ts` creates a typed Socket.IO client
+  at `BACKEND_URL`, passing a stable per-browser `viewerId` (stored in
+  `localStorage`) and the current access token in the handshake auth.
+- `src/features/comments/hooks/useLiveChat.ts` owns the lifecycle:
+  1. connects and emits `stream:join` for the current `playbackId`,
+  2. reads recent history with `chat:history` (latest 100),
+  3. appends `chat:message` broadcasts, deduplicating by message id,
+  4. updates `viewers:update`, `stream:ended`, and `auth:update`,
+  5. sends with `chat:send`, and on `UNAUTHORIZED` refreshes the access token,
+     re-authenticates once, and retries the message.
+- `LiveChat` renders the message list, timestamps, connection state, and the
+  live viewer count in the panel header. Signed-out visitors can read chat but
+  must sign in to send; an ended stream keeps its history in read-only mode.
+- `Watch.tsx` places the chat panel beside the player. `pages/creator/Stream.tsx`
+  passes the creator's active `playbackId` once the stream is live, so the
+  creator sees the same chat room.
 
 ## Auth flows
 
